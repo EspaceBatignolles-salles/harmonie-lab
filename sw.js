@@ -1,7 +1,7 @@
 // Service worker d'Harmonie Lab : rend l'application utilisable hors ligne.
 // La page est demandée au réseau d'abord (pour recevoir les mises à jour),
 // le reste est servi depuis le cache puis rafraîchi en arrière-plan.
-const CACHE = 'harmonie-lab-v1'
+const CACHE = 'harmonie-lab-v2'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.add('./')).then(() => self.skipWaiting()))
@@ -18,8 +18,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return
+  // Lecture audio par morceaux (Safari) : on laisse le réseau répondre, un cache complet la casserait
+  if (req.headers.has('range')) return
   const store = (res) => {
-    if (res && res.ok) {
+    if (res && res.status === 200) {
       const copy = res.clone()
       caches.open(CACHE).then((c) => c.put(req, copy))
     }
