@@ -1,7 +1,7 @@
 // Service worker d'Harmonie Lab : rend l'application utilisable hors ligne.
 // La page est demandée au réseau d'abord (pour recevoir les mises à jour),
 // le reste est servi depuis le cache puis rafraîchi en arrière-plan.
-const CACHE = 'harmonie-lab-v2'
+const CACHE = 'harmonie-lab-v3'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.add('./')).then(() => self.skipWaiting()))
